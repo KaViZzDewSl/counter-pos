@@ -1,0 +1,24 @@
+{
+  "name": "counter-pos",
+  "version": "3.0.0",
+  "description": "Counter POS",
+  "author": "Yuwan Kavindu",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.example.counterpos",
+    "productName": "Counter POS",
+    "directories": { "buildResources": "build", "output": "dist" },
+    "files": ["main.js", "preload.js", "app/**", "build/icon.*"],
+    "win": { "icon": "build/icon.ico", "target": ["nsis"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "Counter POS" }
+  }
+}

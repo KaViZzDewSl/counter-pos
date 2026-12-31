@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // POS tills, waiter phones and the admin panel sign in anonymously; the admin panel adds its own PIN profiles
+    function signed() { return request.auth != null; }
+    match /admin/{doc}        { allow read: if true;  allow write: if signed(); }
+    match /restaurants/{code} {
+      allow read: if true;
+      allow write: if signed();
+      match /live/{doc}      { allow read: if true;  allow write: if signed(); }
+      match /orders/{id}     { allow read, create, update: if signed(); }
+      match /calls/{id}      { allow read, create, update: if signed(); }
+      match /platform/{p}    { allow read: if true;  allow write: if signed(); }
+    }
+  }
+}

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1530">
+<title>POS Admin</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="outfit.css">
+<style>
+:root{--acc:#2f7cf6;--ok:#1e9e6a;--bad:#e5484d;--warn:#e09a12;--bg:#f3f5f9;--card:#fff;--tx:#0f1626;--mut:#667085;--line:#e4e7ec;--fill:#f2f4f7;--sp:cubic-bezier(.2,1.25,.35,1);--ease:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--bg);color:var(--tx);font:400 15px/1.4 Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}input,select,textarea{font:inherit;color:inherit}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border-radius:10px;background:var(--fill);border:1px solid var(--line);font-weight:600;transition:transform .3s var(--sp),background .2s}
+.b:active{transform:scale(.96)}.b.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.b.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.b.bad{background:#fff;color:var(--bad);border-color:#f3c3c4}.b.sm{height:34px;padding:0 12px;font-size:13.5px}
+.inp{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 12px;outline:0;transition:border-color .2s,box-shadow .2s}.inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(47,124,246,.15)}
+textarea.inp{height:auto;padding:10px 12px}
+label.lb{display:block;font-size:12.5px;color:var(--mut);font-weight:600;margin:14px 0 6px;letter-spacing:.02em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.muted{color:var(--mut)}
+.badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--fill)}.badge.ok{background:#e3f6ee;color:var(--ok)}.badge.bad{background:#fdecec;color:var(--bad)}.badge.warn{background:#fdf3e1;color:var(--warn)}
+/* layout */
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(90% 70% at 0% 0%,#1d4ed8 0%,transparent 60%),radial-gradient(80% 60% at 100% 100%,#6d28d9 0%,transparent 60%),#0b1530}
+#auth .card{width:min(420px,100%);padding:28px;animation:pop .6s var(--sp)}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.96)}}
+#auth img{width:64px}#auth h1{font-size:26px;margin:10px 0 4px}
+.aus{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:16px 0 6px}
+.aus button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;border:2px solid var(--line);background:#fff;transition:transform .3s var(--sp),border-color .2s}.aus button.on{border-color:var(--acc);background:#eef4ff}.aus button:active{transform:scale(.95)}
+.aus .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}.aus b{font-size:14px}.aus small{color:var(--mut);font-size:12px}
+.adots{display:flex;gap:14px;justify-content:center;margin:16px 0}.adots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--acc);transition:background .15s,transform .3s var(--sp)}.adots i.f{background:var(--acc);transform:scale(1.1)}
+.apad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.apad button{height:58px;border-radius:14px;background:var(--fill);border:1px solid var(--line);font-size:22px;font-weight:600;transition:transform .25s var(--sp),background .2s}.apad button:active{transform:scale(.93);background:#e3e8f2}
+.shake{animation:shake .45s}@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.warn-b{background:#fff7e6;border:1px solid #f5d38c;color:#7a5200;padding:12px 16px;border-radius:12px;margin-bottom:16px;font-size:14px}
+#app{display:none;min-height:100vh}
+.side{position:fixed;left:0;top:0;bottom:0;width:250px;background:#0b1530;color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.side .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:0 8px 18px}.side .brand img{width:34px}
+.side button{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:10px;color:rgba(255,255,255,.75);font-weight:500;text-align:left;transition:background .2s}
+.side button.on,.side button:hover{background:rgba(255,255,255,.1);color:#fff}
+.side .who{margin-top:auto;font-size:13px;color:rgba(255,255,255,.6);padding:8px}
+main{margin-left:250px;padding:26px 30px 120px}
+.h{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.h h2{font-size:26px;font-weight:700;flex:1}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.rc{padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .35s var(--sp),box-shadow .2s;animation:pop .5s var(--sp) backwards}
+.rc:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(16,24,40,.1)}
+.rc .t{display:flex;align-items:center;gap:12px}.rc img{width:52px;height:52px;border-radius:14px;object-fit:cover;background:var(--fill)}.rc b{font-size:17px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{height:44px;padding:0 16px;font-weight:600;color:var(--mut);border-bottom:2.5px solid transparent;white-space:nowrap}.tabs button.on{color:var(--acc);border-color:var(--acc)}
+.pane{animation:fadeIn .35s var(--ease)}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.sec{padding:20px;margin-bottom:16px}
+.sec h3{font-size:17px;margin-bottom:4px}
+.logo{display:flex;align-items:center;gap:16px}.logo img{width:96px;height:96px;border-radius:24px;object-fit:cover;background:var(--fill);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+td .inp{height:36px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}.sw button.on{box-shadow:0 0 0 2px var(--tx)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.opts button{padding:12px;border-radius:12px;border:2px solid var(--line);text-align:left;font-weight:600;background:#fff}.opts button.on{border-color:var(--acc);background:#eef4ff}.opts small{display:block;color:var(--mut);font-weight:400;font-size:12.5px}
+.pub{position:fixed;left:250px;right:0;bottom:0;padding:14px 30px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;transform:translateY(100%);transition:transform .45s var(--sp)}
+.pub.on{transform:none}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);transition:border-color .2s,background .2s}.drop.ov{border-color:var(--acc);background:#eef4ff}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-150%);background:#0f1626;color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;z-index:99;transition:transform .5s var(--sp)}.toast.on{transform:translate(-50%,0)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.kp .card{padding:16px}.kp small{color:var(--mut);font-weight:600}.kp b{display:block;font-size:26px;margin-top:4px}
+pre{background:#0f1626;color:#d7e3ff;padding:14px;border-radius:12px;overflow:auto;font-size:12.5px;max-height:320px}
+.qr{width:160px;height:160px;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--line)}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+@media(max-width:860px){.side{position:static;width:auto;flex-direction:row;overflow-x:auto}.side .who{display:none}main{margin:0;padding:18px}.pub{left:0}.g2,.kp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="auth"><div class="card">
+  <img src="logo180.png" alt=""><h1>POS Admin</h1><p class="muted">Choose your profile and enter your PIN.</p>
+  <div class="aus" id="aus"></div>
+  <div class="adots" id="adots"><i></i><i></i><i></i><i></i></div>
+  <div class="apad" id="apad"></div>
+  <p class="muted" id="am" style="margin-top:12px;font-size:13px;text-align:center"></p>
+</div></section>
+<section id="app">
+  <nav class="side"><div class="brand"><img src="logo180.png" alt="">POS Admin</div>
+    <button data-v="list" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3zM9 20v-6h6v6"/></svg>Restaurants</button><button data-v="new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>New restaurant</button><button data-v="sheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></svg>Google Sheet</button><button data-v="admins" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>Admins &amp; PINs</button><button data-v="help"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17h.01"/></svg>Setup guide</button>
+    <div class="who" id="who"></div><button id="lo">Sign out</button></nav>
+  <main id="main"></main>
+  <div class="pub" id="pub"><span id="pubT" class="muted">Unsaved changes</span><span style="flex:1"></span><button class="b" id="pubX">Discard</button><button class="b pri" id="pubGo">Publish update to POS</button></div>
+</section>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+const FB = { apiKey: 'YOUR-API-KEY', authDomain: 'YOUR-PROJECT.firebaseapp.com', projectId: 'YOUR-PROJECT' };
+firebase.initializeApp(FB); const auth = firebase.auth(), db = firebase.firestore();
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); };
+const THEMES = { vision: 'Vision (glass)', pro: 'Professional', espresso: 'Espresso', midnight: 'Midnight', classic: 'Classic', ocean: 'Ocean', sunset: 'Sunset', mint: 'Mint', mono: 'Mono' };
+const LAYOUTS = { standard: ['Standard', 'visionOS style'], work: ['New UI', 'Top bar + paper receipt'] };
+const ACC = ['#2f7cf6', '#1e74d8', '#1e9e6a', '#e0701a', '#d6336c', '#8b46d6', '#0aa5b5', '#d9893c', '#e5484d', '#111827'];
+let V = 'list', R = null, D = null, dirty = false, unsubs = [];
+/* ---------- PIN login + admin profiles (stored in Firestore admin/profiles) ---------- */
+const sha = async p => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dga:' + p)))].map(x => x.toString(16).padStart(2, '0')).join('');
+let PROF = [], ME = null, PICK = null, PIN = '', CLOUD_OK = true, AUTH_OK = true;
+const COLORS = ['#2f7cf6', '#1e9e6a', '#e0701a', '#8b46d6', '#d6336c', '#0aa5b5'];
+async function loadProfiles() {
+  try { await auth.signInAnonymously(); } catch (e) { AUTH_OK = false; }
+  try { const d = await db.collection('admin').doc('profiles').get(); PROF = d.exists ? d.data().list || [] : []; CLOUD_OK = true; } catch (e) { CLOUD_OK = false; PROF = []; }
+  if (!PROF.length) PROF = [{ id: 'owner', name: 'Admin', role: 'Owner', ph: await sha('1234'), color: '#2f7cf6' }];
+  drawProfiles();
+  $('#am').innerHTML = !AUTH_OK ? 'Cloud sign-in is not enabled yet — Firebase console › Authentication › Get started › enable <b>Anonymous</b>. You can still sign in with the default PIN to read the setup guide.' : !CLOUD_OK ? 'Firestore is not ready — see the setup guide after signing in.' : '';
+}
+function drawProfiles() { if (!PICK && PROF.length === 1) PICK = PROF[0].id; $('#aus').innerHTML = PROF.map(p => `<button data-p="${p.id}" class="${PICK === p.id ? 'on' : ''}"><span class="av" style="background:${p.color || '#2f7cf6'}">${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span><b>${esc(p.name)}</b><small>${esc(p.role)}</small></button>`).join(''); }
+$('#aus').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; PICK = b.dataset.p; PIN = ''; dots(); drawProfiles(); };
+$('#apad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k ? `<button data-k="${k}">${k}</button>` : '<span></span>').join('');
+function dots() { $$('#adots i').forEach((d, i) => d.classList.toggle('f', i < PIN.length)); }
+async function key(k) { if (!PICK) return toast('Choose your profile'); PIN = k === '⌫' ? PIN.slice(0, -1) : (PIN + k).slice(0, 4); dots();
+  if (PIN.length === 4) { const p = PROF.find(x => x.id === PICK); if (p && p.ph === await sha(PIN)) { ME = p; sessionStorage.setItem('dgadm', p.id); enter(); } else { $('#adots').classList.add('shake'); setTimeout(() => { $('#adots').classList.remove('shake'); PIN = ''; dots(); }, 450); } } }
+$('#apad').onclick = e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); };
+addEventListener('keydown', e => { if ($('#auth').style.display === 'none') return; if (/^\d$/.test(e.key)) key(e.key); if (e.key === 'Backspace') key('⌫'); });
+function enter() { $('#auth').style.display = 'none'; $('#app').style.display = 'block'; $('#who').textContent = ME.name + ' · ' + ME.role; $('[data-v=admins]').style.display = ''; go('list'); }
+$('#lo').onclick = () => { sessionStorage.removeItem('dgadm'); ME = null; PIN = ''; dots(); $('#app').style.display = 'none'; $('#auth').style.display = ''; loadProfiles(); };
+const who = () => ME ? ME.name : 'admin';
+loadProfiles().then(() => { const id = sessionStorage.getItem('dgadm'), p = PROF.find(x => x.id === id); if (p) { ME = p; enter(); } });
+/* admins & PINs: the owner can give associates their own profile + PIN */
+var VIEWS_ADMINS = () => {
+  const owner = ME.role === 'Owner';
+  $('#main').innerHTML = `<div class="h"><h2>Admins & PINs</h2></div>
+    ${CLOUD_OK && AUTH_OK ? '' : '<div class="warn-b">Firebase is not ready (enable Anonymous sign-in and create Firestore — see Setup guide), so profiles cannot be saved yet.</div>'}
+    ${owner ? `<div class="card sec"><h3>Add associate admin</h3><p class="muted">They sign in with their own profile and PIN.</p><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><input class="inp" id="aN" placeholder="Name" style="flex:2;min-width:180px"><input class="inp" id="aP" placeholder="4-digit PIN" inputmode="numeric" maxlength="4" style="flex:1;min-width:120px"><button class="b pri" id="aAdd">Add admin</button></div></div>` : ''}
+    <div class="card sec"><table><tr><th>Name</th><th>Role</th><th style="width:380px"></th></tr>${PROF.map(p => `<tr><td><b>${esc(p.name)}</b>${p.id === ME.id ? ' <span class="badge ok">you</span>' : ''}</td><td>${esc(p.role)}</td><td>${owner || p.id === ME.id ? `<span style="display:inline-flex;gap:6px"><input class="inp" data-np="${p.id}" placeholder="New PIN" inputmode="numeric" maxlength="4" style="width:110px;height:34px"><button class="b sm" data-pin="${p.id}">Change PIN</button></span>` : ''} ${owner && p.role !== 'Owner' ? `<button class="b sm bad" data-del="${p.id}">Remove</button>` : ''}</td></tr>`).join('')}</table>
+    <p class="muted" style="margin-top:12px;font-size:13px">Associate admins manage restaurants, menus and branding. Only the Owner adds or removes admins. The default Owner PIN is 1234 — change it.</p></div>`;
+  const ab = $('#aAdd'); if (ab) ab.onclick = async () => { const n = $('#aN').value.trim(), pin = $('#aP').value.trim(); if (!n) return toast('Enter a name'); if (!/^\d{4}$/.test(pin)) return toast('PIN must be 4 digits');
+    PROF.push({ id: 'a' + Date.now().toString(36), name: n, role: 'Associate admin', ph: await sha(pin), color: COLORS[PROF.length % COLORS.length], by: who(), at: Date.now() }); await saveProf(); VIEWS_ADMINS(); };
+  $('#main').onclick = async e => { const c = e.target.closest('[data-pin]'), d = e.target.closest('[data-del]');
+    if (c) { const p = PROF.find(x => x.id === c.dataset.pin), pin = ($(`[data-np="${p.id}"]`).value || '').trim(); if (!/^\d{4}$/.test(pin)) return toast('Type a 4-digit PIN first'); p.ph = await sha(pin); await saveProf(); toast('PIN changed for ' + p.name); VIEWS_ADMINS(); }
+    if (d && confirm('Remove this admin?')) { PROF = PROF.filter(x => x.id !== d.dataset.del); await saveProf(); VIEWS_ADMINS(); } };
+};
+async function saveProf() { try { await db.collection('admin').doc('profiles').set({ list: PROF, updatedAt: Date.now(), by: who() }); toast('Saved'); } catch (e) { toast('Could not save: ' + (e.code || e.message)); } }
+$('.side').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
+function go(v, r) { if (dirty && !confirm('Discard unsaved changes?')) return; setDirty(false); unsubs.forEach(u => u()); unsubs = []; V = v; $$('.side [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'edit' && b.dataset.v === 'list'))); VIEWS[v](r); window.scrollTo(0, 0); }
+function setDirty(on) { dirty = on; $('#pub').classList.toggle('on', on); }
+$('#pubX').onclick = () => { setDirty(false); go('edit', R); };
+$('#pubGo').onclick = publish;
+const VIEWS = {}; VIEWS.admins = () => VIEWS_ADMINS();
+/* ---------- list ---------- */
+VIEWS.list = () => {
+  $('#main').innerHTML = `<div class="h"><h2>Restaurants</h2><button class="b pri" onclick="go('new')">+ New restaurant</button></div><div class="rgrid" id="rl"><div class="empty">Loading…</div></div>`;
+  unsubs.push(db.collection('restaurants').onSnapshot(s => {
+    $('#rl').innerHTML = s.docs.map((d, i) => { const x = d.data(); return `<div class="card rc" data-r="${d.id}" style="animation-delay:${i * 40}ms"><div class="t"><img src="${x.logo || 'logo180.png'}" alt=""><div><b>${esc(x.name)}</b><div class="muted">${esc(d.id)}</div></div></div><div class="muted" style="font-size:13px">${(x.menu || []).length} menu items · ${esc(THEMES[x.theme] || 'Vision')} · ${x.version ? 'v' + esc(x.version) : 'not published'}</div><span class="badge" data-live="${d.id}">POS …</span></div>`; }).join('') || '<div class="empty">No restaurants yet — add the first one.</div>';
+    s.docs.forEach(d => d.ref.collection('live').doc('state').get().then(l => { const e = $(`[data-live="${d.id}"]`); if (!e) return; const on = l.exists && Date.now() - l.data().online < 95000; e.className = 'badge ' + (on ? 'ok' : l.exists ? 'bad' : ''); e.textContent = on ? '● POS online · today ' + (l.data().currency || 'Rs') + ' ' + Math.round(l.data().today?.sales || 0).toLocaleString() : l.exists ? 'POS offline' : 'POS not connected yet'; }).catch(() => {}));
+  }, e => $('#rl').innerHTML = `<div class="empty">Cannot read restaurants: ${esc(e.message)}<br>Check the Firestore rules in the setup guide.</div>`));
+  $('#rl').onclick = e => { const c = e.target.closest('[data-r]'); if (c) go('edit', c.dataset.r); };
+};
+/* ---------- new ---------- */
+VIEWS.new = () => {
+  $('#main').innerHTML = `<div class="h"><h2>New restaurant</h2></div><div class="card sec" style="max-width:560px"><label class="lb">Restaurant name</label><input class="inp" id="nn" placeholder="Flame Crust Hounslow">
+    <label class="lb">Restaurant code (used on the POS and waiter app)</label><input class="inp" id="nc" placeholder="flamecrust-hounslow"><p class="muted" style="font-size:13px;margin-top:6px">Lowercase letters, numbers and dashes.</p>
+    <div style="margin-top:18px"><button class="b pri" id="nGo">Create restaurant</button></div></div>`;
+  $('#nn').oninput = () => { $('#nc').value = $('#nn').value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+  $('#nGo').onclick = async () => { const n = $('#nn').value.trim(), c = $('#nc').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, ''); if (!n || !c) return toast('Fill name and code');
+    const ref = db.collection('restaurants').doc(c); if ((await ref.get()).exists) return toast('That code is taken');
+    await ref.set({ name: n, theme: 'vision', layout: 'standard', accent: '#2f7cf6', svc: 10, menu: [], createdAt: Date.now(), createdBy: who() }); toast('Restaurant created'); go('edit', c); };
+};
+/* ---------- editor ---------- */
+let T = 'details';
+VIEWS.edit = r => {
+  R = r; $('#main').innerHTML = '<div class="empty">Loading…</div>';
+  db.collection('restaurants').doc(r).get().then(d => { D = d.data() || {}; D.menu = D.menu || []; D.catColors = D.catColors || {}; draw(); });
+};
+function draw() {
+  const tabs = [['details', 'Details'], ['brand', 'Branding & UI'], ['menu', 'Menu (' + D.menu.length + ')'], ['live', 'Live'], ['connect', 'Connect POS & phones']];
+  $('#main').innerHTML = `<div class="h"><img src="${D.logo || 'logo180.png'}" style="width:44px;height:44px;border-radius:12px;object-fit:cover"><h2>${esc(D.name)}</h2><span class="badge">${esc(R)}</span><span class="badge ${D.version ? 'ok' : 'warn'}">${D.version ? 'Published v' + esc(D.version) : 'Not published'}</span></div>
+    <div class="tabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${T === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="pane" id="pane"></div>`;
+  $('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { T = b.dataset.t; draw(); } };
+  P[T]();
+}
+const field = (k, l, ph = '', type = 'text') => `<label class="lb">${l}</label><input class="inp" data-f="${k}" type="${type}" value="${esc(D[k] ?? '')}" placeholder="${ph}">`;
+function bindFields() { $$('#pane [data-f]').forEach(i => i.oninput = () => { D[i.dataset.f] = i.type === 'number' ? +i.value : i.value; setDirty(true); }); }
+const P = {};
+P.details = () => { $('#pane').innerHTML = `<div class="card sec"><h3>Restaurant details</h3><p class="muted">Shown on the POS, lock screen and receipts.</p><div class="g2"><div>${field('name', 'Name')}${field('address', 'Address')}${field('phone', 'Phone')}</div><div>${field('footer', 'Receipt footer', 'Thank you! Come again.')}${field('svc', 'Service charge % (dine in)', '10', 'number')}${field('currency', 'Currency label', 'Rs')}</div></div></div>`; bindFields(); };
+P.brand = () => {
+  $('#pane').innerHTML = `<div class="card sec"><h3>Logo</h3><div class="logo"><img id="lgI" src="${D.logo || 'logo180.png'}"><div><input type="file" id="lgF" accept="image/*" hidden><button class="b pri" onclick="lgF.click()">Upload logo</button> ${D.logo ? '<button class="b bad" id="lgX">Remove</button>' : ''}<p class="muted" style="font-size:13px;margin-top:8px">Square PNG works best. It is resized to 256 px and shows on the POS sidebar, receipts and waiter app.</p></div></div></div>
+    <div class="card sec"><h3>Theme</h3><div class="opts" id="thO">${Object.entries(THEMES).map(([k, n]) => `<button data-v="${k}" class="${(D.theme || 'vision') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <label class="lb">Layout</label><div class="opts" id="lyO">${Object.entries(LAYOUTS).map(([k, [n, d]]) => `<button data-v="${k}" class="${(D.layout || 'standard') === k ? 'on' : ''}">${n}<small>${d}</small></button>`).join('')}</div>
+      <label class="lb">Accent colour</label><div class="sw" id="acO">${ACC.map(c => `<button data-v="${c}" class="${D.accent === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}<input type="color" id="acC" value="${D.accent || '#2f7cf6'}" style="width:40px;height:34px;border:0;background:none"></div></div>`;
+  const pick = (id, k) => $(id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; D[k] = b.dataset.v; $$(id + ' [data-v]').forEach(x => x.classList.toggle('on', x === b)); setDirty(true); };
+  pick('#thO', 'theme'); pick('#lyO', 'layout'); pick('#acO', 'accent'); $('#acC').oninput = e => { D.accent = e.target.value; setDirty(true); };
+  $('#lgF').onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), s = Math.min(im.width, im.height); x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 256, 256); D.logo = c.toDataURL('image/png'); $('#lgI').src = D.logo; setDirty(true); }; im.src = URL.createObjectURL(f); };
+  const lx = $('#lgX'); if (lx) lx.onclick = () => { D.logo = ''; setDirty(true); P.brand(); };
+};
+/* ---------- menu: table + import from Google Sheet / CSV / Excel ---------- */
+P.menu = () => {
+  const cats = [...new Set(D.menu.map(m => m.cat))];
+  $('#pane').innerHTML = `<div class="card sec"><h3>Import menu</h3><p class="muted">From a Google Sheet (Share › Anyone with the link can view) or a CSV / Excel file. Columns: <b>Category, Item, Price</b> — optional <b>Popular</b> (yes/no) and <b>Colour</b>.</p>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><input class="inp" id="gsU" style="flex:1;min-width:280px" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=0"><button class="b pri" id="gsGo">Import from Google Sheet</button></div>
+      <div class="drop" id="drop" style="margin-top:12px">Drop a CSV or Excel file here, or <button class="b sm" onclick="mf.click()">choose file</button><input type="file" id="mf" accept=".csv,.xlsx,.xls" hidden></div>
+      <div style="margin-top:10px"><button class="b sm" id="tpl">Download template</button> <label class="muted" style="font-size:13px"><input type="checkbox" id="rep" checked> Replace the current menu</label></div></div>
+    <div class="card sec"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">Menu items</h3><button class="b sm" id="mAdd">+ Add item</button></div>
+      <table><tr><th>Category</th><th>Item</th><th style="width:130px">Price</th><th style="width:90px">Popular</th><th style="width:60px"></th></tr>${D.menu.map((m, i) => `<tr data-i="${i}"><td><input class="inp" data-k="cat" value="${esc(m.cat)}" list="cl"></td><td><input class="inp" data-k="name" value="${esc(m.name)}"></td><td><input class="inp" data-k="price" type="number" value="${m.price}"></td><td><input type="checkbox" data-k="fav" ${m.fav ? 'checked' : ''}></td><td><button class="b sm bad" data-x="${i}">✕</button></td></tr>`).join('')}</table>
+      <datalist id="cl">${cats.map(c => `<option>${esc(c)}</option>`).join('')}</datalist>${D.menu.length ? '' : '<div class="empty">No items yet — import or add.</div>'}</div>
+    <div class="card sec"><h3>Category colours</h3><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px">${cats.map(c => `<label style="display:flex;align-items:center;gap:8px"><input type="color" data-cc="${esc(c)}" value="${D.catColors[c] || '#2f7cf6'}" style="width:38px;height:30px;border:0;background:none">${esc(c)}</label>`).join('')}</div></div>`;
+  $('#pane table').oninput = e => { const i = e.target.closest('tr')?.dataset.i; if (i == null) return; const k = e.target.dataset.k, m = D.menu[+i]; m[k] = k === 'price' ? +e.target.value : k === 'fav' ? e.target.checked : e.target.value; setDirty(true); };
+  $('#pane table').onclick = e => { const x = e.target.closest('[data-x]'); if (x) { D.menu.splice(+x.dataset.x, 1); setDirty(true); P.menu(); } };
+  $('#mAdd').onclick = () => { D.menu.push({ id: 'M' + Date.now().toString(36), cat: cats[0] || 'Mains', name: 'New item', price: 0, fav: false }); setDirty(true); P.menu(); };
+  $$('[data-cc]').forEach(i => i.oninput = () => { D.catColors[i.dataset.cc] = i.value; setDirty(true); });
+  $('#tpl').onclick = () => dl('menu-template.csv', 'Category,Item,Price,Popular,Colour\nMains,Chicken Kottu,1100,yes,#e0701a\nMains,Rice & Curry,850,no,\nDrinks,Iced Coffee,480,no,#1688ad\n');
+  $('#gsGo').onclick = async () => { const u = $('#gsU').value.trim(), id = (u.match(/\/d\/([a-zA-Z0-9-_]+)/) || [])[1], gid = (u.match(/gid=(\d+)/) || [])[1] || '0'; if (!id) return toast('Paste the Google Sheet link');
+    try { const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&gid=${gid}`); if (!r.ok) throw new Error('HTTP ' + r.status); importRows(csv(await r.text())); } catch (e) { toast('Could not read the sheet — share it as “Anyone with the link”'); } };
+  const drop = $('#drop'); ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('ov'); })); ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove('ov')));
+  drop.addEventListener('drop', e => { e.preventDefault(); readFile(e.dataTransfer.files[0]); }); $('#mf').onchange = e => readFile(e.target.files[0]);
+};
+function readFile(f) { if (!f) return; const r = new FileReader();
+  if (/\.csv$/i.test(f.name)) { r.onload = () => importRows(csv(r.result)); r.readAsText(f); }
+  else { r.onload = () => { if (!window.XLSX) return toast('Excel reader still loading — try again'); const wb = XLSX.read(r.result, { type: 'array' }); importRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' })); }; r.readAsArrayBuffer(f); } }
+function csv(t) { const rows = []; let row = [], cur = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"' && t[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; } else if (c === '"' && cur === '') q = true; else if (c === ',') { row.push(cur); cur = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += c; } if (cur || row.length) { row.push(cur); rows.push(row); } return rows.filter(r => r.some(x => String(x).trim())); }
+/* auto-detects the columns, builds the menu and colours */
+function importRows(rows) {
+  if (!rows.length) return toast('The sheet is empty'); const h = rows[0].map(x => String(x).toLowerCase().trim());
+  const col = (...n) => h.findIndex(x => n.some(k => x.includes(k)));
+  let ci = col('categ', 'group', 'section'), ni = col('item', 'name', 'dish', 'product'), pi = col('price', 'amount', 'rate'), fi = col('popular', 'fav'), cc = col('colour', 'color');
+  let data = rows.slice(1); if (ni < 0 || pi < 0) { ci = 0; ni = 1; pi = 2; data = rows; }
+  const items = data.map((r, i) => ({ id: 'M' + (i + 1), cat: String(ci >= 0 ? r[ci] : 'Menu').trim() || 'Menu', name: String(r[ni] || '').trim(), price: parseFloat(String(r[pi]).replace(/[^0-9.]/g, '')) || 0, fav: fi >= 0 && /^(y|yes|true|1)/i.test(String(r[fi])) , _c: cc >= 0 ? String(r[cc]).trim() : '' })).filter(m => m.name);
+  if (!items.length) return toast('No items found — check the columns');
+  items.forEach(m => { if (/^#[0-9a-f]{3,6}$/i.test(m._c)) D.catColors[m.cat] = m._c; delete m._c; });
+  [...new Set(items.map(m => m.cat))].forEach((c, i) => { if (!D.catColors[c]) D.catColors[c] = ACC[i % ACC.length]; });
+  D.menu = $('#rep').checked ? items : D.menu.concat(items.map((m, i) => ({ ...m, id: 'M' + Date.now().toString(36) + i }))); setDirty(true); P.menu(); toast(items.length + ' items imported — press Publish to send them to the POS');
+}
+function dl(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text])); a.download = name; a.click(); }
+/* ---------- live ---------- */
+P.live = () => {
+  $('#pane').innerHTML = '<div class="empty">Loading live data…</div>'; const ref = db.collection('restaurants').doc(R);
+  unsubs.push(ref.collection('live').doc('state').onSnapshot(d => { const s = d.data(); if (!s) { $('#pane').innerHTML = '<div class="card sec empty">The POS has not connected yet. On the POS: Settings › Cloud sync › restaurant code <b>' + esc(R) + '</b>.</div>'; return; }
+    const on = Date.now() - s.online < 95000, cur = s.currency || 'Rs';
+    $('#pane').innerHTML = `<div class="kp"><div class="card"><small>POS</small><b style="color:${on ? 'var(--ok)' : 'var(--bad)'}">${on ? 'Online' : 'Offline'}</b><span class="muted">${new Date(s.online).toLocaleString()}</span></div><div class="card"><small>Sales today</small><b>${cur} ${Math.round(s.today?.sales || 0).toLocaleString()}</b></div><div class="card"><small>Orders today</small><b>${s.today?.orders || 0}</b></div><div class="card"><small>Open orders</small><b>${s.today?.open || 0}</b></div></div>
+      <div class="card sec"><h3>Tables</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${(s.tables || []).map(t => `<span class="badge ${t.st === 'Available' ? 'ok' : t.st === 'Occupied' ? 'warn' : ''}">${esc(t.name)} · ${t.st}</span>`).join('')}</div></div>
+      <div class="card sec"><h3>Shift</h3><p>${s.shiftOpen ? '<span class="badge ok">Open</span>' : '<span class="badge">Closed</span>'}</p></div><div class="card sec" id="wo"><h3>Recent waiter orders</h3></div>`;
+    ref.collection('orders').orderBy('ts', 'desc').limit(15).get().then(q => { $('#wo').innerHTML = '<h3>Recent waiter orders</h3><table><tr><th>Time</th><th>Waiter</th><th>Table</th><th>Items</th><th>Status</th></tr>' + q.docs.map(x => { const o = x.data(); return `<tr><td>${new Date(o.ts).toLocaleTimeString()}</td><td>${esc(o.waiter)}</td><td>${esc(o.table || 'Takeaway')}</td><td>${(o.items || []).map(i => i.q + '× ' + esc(i.name)).join(', ')}</td><td><span class="badge ${o.status === 'accepted' ? 'ok' : 'warn'}">${o.status === 'accepted' ? '#' + o.no : 'waiting'}</span></td></tr>`; }).join('') + '</table>'; }).catch(() => {});
+  }));
+};
+P.connect = () => {
+  const base = localStorage.getItem('waiterBase') || 'https://YOUR-WAITER-SITE.netlify.app', link = base.replace(/\/$/, '') + '/?r=' + encodeURIComponent(R);
+  $('#pane').innerHTML = `<div class="card sec"><h3>1 · Connect the POS</h3><p class="muted">On each till: Settings › Cloud sync → Restaurant code:</p><pre style="font-size:22px">${esc(R)}</pre><p class="muted">Then press <b>Save & connect</b>. The POS downloads this restaurant's name, logo, theme and menu whenever you publish.</p></div>
+    <div class="card sec"><h3>2 · Waiter phones (Android & iPhone)</h3><p class="muted">Waiter app address</p><div style="display:flex;gap:10px;margin:8px 0"><input class="inp" id="wb" value="${esc(base)}"><button class="b" id="wbS">Save</button></div>
+      <div style="display:flex;gap:18px;align-items:center;margin-top:10px"><div class="qr" id="qr"></div><div><b>Scan with the phone camera</b><p class="muted">Opens the waiter app already connected to <b>${esc(R)}</b>. Then “Add to Home Screen”.</p><pre>${esc(link)}</pre></div></div></div>`;
+  $('#wbS').onclick = () => { localStorage.setItem('waiterBase', $('#wb').value.trim()); P.connect(); };
+  setTimeout(() => { if (window.QRCode) new QRCode($('#qr'), { text: link, width: 144, height: 144 }); }, 100);
+};
+async function publish() {
+  const d = new Date(), v = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;
+  $('#pubGo').disabled = true;
+  try { await db.collection('restaurants').doc(R).set({ ...D, version: v, updatedAt: Date.now(), updatedBy: who() }, { merge: true }); D.version = v; setDirty(false); toast('Published v' + v + ' — POS updates in a few seconds'); draw(); }
+  catch (e) { toast('Publish failed: ' + e.message); } $('#pubGo').disabled = false;
+}
+/* ---------- Google Sheet ---------- */
+VIEWS.sheet = () => {
+  $('#main').innerHTML = `<div class="h"><h2>Google Sheet — all sales data</h2></div><div class="card sec"><p>Every till sends <b>orders, order items, shifts, cash in/out, cash-drawer openings and customers</b> to your Google Sheet. One-time setup (2 minutes):</p>
+    <ol style="margin:12px 0 12px 20px;line-height:1.9"><li>Open the sheet → <b>Extensions › Apps Script</b>.</li><li>Delete everything there and paste the script below. Press <b>Save</b>.</li><li><b>Deploy › New deployment</b> → type <b>Web app</b> → Execute as <b>Me</b> → Who has access <b>Anyone</b> → <b>Deploy</b> → allow access.</li><li>Copy the <b>Web app URL</b> and paste it on each POS: Settings › Cloud sync › Google Sheet.</li></ol>
+    <button class="b pri" id="cp">Copy script</button><pre id="gs">${esc(GS)}</pre></div>`;
+  $('#cp').onclick = () => navigator.clipboard.writeText(GS).then(() => toast('Script copied'));
+};
+const GS = `/** Counter POS → Google Sheet. Paste into Extensions › Apps Script, then Deploy as Web app (Anyone). */
+const TABS = { orders: 'Orders', items: 'Order items', shift: 'Shifts', cash: 'Cash in-out', drawer: 'Cash drawer', customers: 'Customers' };
+function doPost(e) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const body = JSON.parse(e.postData.contents), rows = body.rows || [body], ss = SpreadsheetApp.getActiveSpreadsheet(), cache = {};
+    rows.forEach(r => {
+      const name = TABS[r.kind] || r.kind; let sh = cache[name] || ss.getSheetByName(name) || ss.insertSheet(name); cache[name] = sh;
+      const row = r.row || {}; let head = sh.getLastColumn() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0] : [];
+      const add = Object.keys(row).filter(k => head.indexOf(k) < 0);
+      if (add.length) { head = head.concat(add); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); sh.setFrozenRows(1); }
+      sh.appendRow(head.map(k => row[k] === undefined ? '' : row[k]));
+    });
+    return ContentService.createTextOutput('ok');
+  } finally { lock.releaseLock(); }
+}
+function doGet() { return ContentService.createTextOutput('Counter POS sheet endpoint is running'); }`;
+/* ---------- help ---------- */
+VIEWS.help = () => {
+  $('#main').innerHTML = `<div class="h"><h2>Setup guide</h2></div><div class="card sec"><h3>Firebase (one time)</h3><ol style="margin:10px 0 0 20px;line-height:1.9">
+    <li>Firebase console → project <b>YOUR-PROJECT</b> → <b>Build › Firestore Database</b> → Create database (production mode, region near you).</li>
+    <li><b>Firestore › Rules</b> → paste the rules below → Publish.</li>
+    <li><b>Build › Authentication</b> → <b>Get started</b> → Sign-in method → enable <b>Anonymous</b> (this fixes “auth/configuration-not-found”).</li>
+    <li><b>Authentication › Settings › Authorized domains</b> → add your Netlify sites (admin and waiter).</li>
+    <li>Sign in here with the Owner PIN <b>1234</b>, then <b>Admins &amp; PINs</b> → change your PIN and add associate admins with their own PIN.</li></ol>
+    <pre>${esc(RULES)}</pre></div>`;
+};
+const RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // POS tills, waiter phones and the admin panel sign in anonymously; the admin panel adds its own PIN profiles
+    function signed() { return request.auth != null; }
+    match /admin/{doc}        { allow read: if true;  allow write: if signed(); }
+    match /restaurants/{code} {
+      allow read: if true;
+      allow write: if signed();
+      match /live/{doc}      { allow read: if true;  allow write: if signed(); }
+      match /orders/{id}     { allow read, create, update: if signed(); }
+      match /calls/{id}      { allow read, create, update: if signed(); }
+      match /platform/{p}    { allow read: if true;  allow write: if signed(); }
+    }
+  }
+}`;
+</script>
+</body>
+</html>
